@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090b1a" />
+  <title>LightsOut — Frosted Glass AI Puzzle</title>
+  <link rel="icon" type="image/svg+xml" href="/static/assets/favicon.svg" />
+  <link rel="manifest" href="/static/manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Apply persisted or system theme before first paint to prevent theme flash -->
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem("lightsout_v1");
+        var parsed = raw ? JSON.parse(raw) : null;
+        var s = parsed && parsed.settings ? parsed.settings : {};
+        var theme = s.theme;
+        if (theme !== "dark" && theme !== "light") {
+          theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        }
+        document.documentElement.setAttribute("data-theme", theme);
+        document.documentElement.setAttribute("data-colorblind", String(Boolean(s.colorBlind)));
+        document.documentElement.setAttribute("data-reduced-motion", String(Boolean(s.reducedMotion)));
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/static/css/tokens.css" />
+  <link rel="stylesheet" href="/static/css/base.css" />
+  <link rel="stylesheet" href="/static/css/glass.css" />
+  <link rel="stylesheet" href="/static/css/board.css" />
+  <link rel="stylesheet" href="/static/css/animations.css" />
+  <link rel="stylesheet" href="/static/css/screens.css" />
+</head>
+<body>
+  <!-- Fixed colourful backdrop so frosted glass always blurs real colour -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-warmth"></div>
+    <div class="orb orb-violet"></div>
+    <div class="orb orb-teal"></div>
+    <div class="orb orb-coral"></div>
+    <div class="orb orb-pink"></div>
+    <div class="orb orb-blue"></div>
+    <div class="ambient-noise"></div>
+  </div>
+
+  <div id="app">
+    <header class="app-header">
+      <div class="top-bar glass-2">
+        <button type="button" id="brand-home-btn" class="brand-btn" aria-label="Go to Home screen">
+          <span class="brand-mark" aria-hidden="true">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6l2.1 2.1M5.6 18.4l2.1-2.1m8.6-8.6l2.1-2.1"/></svg>
+          </span>
+          <span><span class="brand-lights">Lights</span><span class="brand-out">Out</span></span>
+        </button>
+
+        <div class="top-bar-actions">
+          <span id="api-status-pill" class="status-pill" aria-live="polite">AI Online</span>
+          <button type="button" id="header-theme-btn" class="btn btn-ghost btn-icon" aria-label="Toggle dark and light theme" title="Toggle theme">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+          <button type="button" id="header-settings-btn" class="btn btn-ghost btn-icon" aria-label="Open Settings" title="Settings">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="screen-stage">
+      <!-- HOME SCREEN -->
+      <section id="screen-home" class="screen active" aria-labelledby="home-title">
+        <div class="home-hero glass-3 torch-reactive">
+          <h1 id="home-title" class="home-title"><span class="brand-lights">Lights</span><span class="brand-out">Out</span></h1>
+          <p class="home-tagline">Turn every light off. Race the clock.</p>
+
+          <div class="chip-row">
+            <span class="chip glass-inset">Simple to learn</span>
+            <span class="chip glass-inset">Race the clock</span>
+            <span class="chip glass-inset">Top the leaderboard</span>
+          </div>
+
+          <div class="home-actions">
+            <button type="button" id="home-play-btn" class="btn btn-primary btn-lg">
+              <svg class="icon" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              Play Now
+            </button>
+            <button type="button" id="home-daily-btn" class="btn btn-secondary btn-lg">
+              <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              Daily Puzzle
+            </button>
+          </div>
+
+          <div class="home-nav-grid">
+            <button type="button" class="btn btn-ghost" data-nav="levels">Levels</button>
+            <button type="button" class="btn btn-ghost" data-nav="leaderboard">Leaderboard</button>
+            <button type="button" class="btn btn-ghost" data-nav="ailab">AI Lab</button>
+            <button type="button" class="btn btn-ghost" data-nav="tutorial">How to Play</button>
+            <button type="button" class="btn btn-ghost" data-nav="settings">Settings</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- LEVELS / MODES SCREEN -->
+      <section id="screen-levels" class="screen" aria-labelledby="levels-title" inert>
+        <div class="panel-card glass-3">
+          <div class="section-header">
+            <div>
+              <h2 id="levels-title">Modes &amp; 30 Campaign Levels</h2>
+              <p>Solve in optimal par for 3 stars, or within +3 moves for 2 stars.</p>
+            </div>
+            <button type="button" class="btn btn-ghost" data-nav="home">Back</button>
+          </div>
+
+          <div class="mode-grid">
+            <button type="button" id="mode-time-attack" class="mode-card glass-inset">
+              <strong>Time Attack</strong>
+              <span class="hud-label">2-minute sprint • chain clears</span>
+            </button>
+            <button type="button" id="mode-daily" class="mode-card glass-inset">
+              <strong>Daily Puzzle</strong>
+              <span class="hud-label">Same seeded board worldwide</span>
+            </button>
+            <button type="button" id="mode-free-easy" class="mode-card glass-inset">
+              <strong>Free Play (Easy / Med)</strong>
+              <span class="hud-label">Fresh GF(2) board on demand</span>
+            </button>
+            <button type="button" id="mode-free-expert" class="mode-card glass-inset">
+              <strong>Free Play (Hard / Expert)</strong>
+              <span class="hud-label">11-23 random scrambles</span>
+            </button>
+          </div>
+
+          <div id="levels-grid" class="levels-grid" role="list"></div>
+        </div>
+      </section>
+
+      <!-- GAME SCREEN -->
+      <section id="screen-game" class="screen" aria-label="Game Board" inert>
+        <div class="game-layout">
+          <div class="hud-bar glass-2 torch-reactive">
+            <div class="hud-stat">
+              <span class="hud-label" id="hud-mode-label">Level</span>
+              <span class="hud-value" id="hud-level">1</span>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-label">Moves</span>
+              <span class="hud-value" id="hud-moves">0</span>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-label" id="hud-time-label">Time</span>
+              <span class="hud-value" id="hud-time">00:00</span>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-label">Best / Par</span>
+              <span class="hud-value" id="hud-best">—</span>
+            </div>
+          </div>
+
+          <div class="board-meta-row">
+            <span id="lights-remaining">Lights remaining: 0/25</span>
+            <span id="game-feedback">Tap any tile to toggle its cross.</span>
+          </div>
+
+          <!-- 3-Layer Torchlight-Behind-Frosted-Glass Board -->
+          <div class="board-wrap">
+            <div class="board-frame" id="board-frame">
+              <div class="board-light-layer" id="board-light-layer" aria-hidden="true">
+                <div class="torch-beam"></div>
+              </div>
+              <div class="board-frost-sheet" aria-hidden="true"></div>
+              <div class="board-grid" id="board-grid" role="grid" aria-label="5 by 5 Lights Out puzzle board"></div>
+              <div class="solve-cursor" id="solve-cursor" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <div class="bottom-bar glass-2 torch-reactive">
+            <button type="button" id="btn-hint" class="btn btn-secondary">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z"/></svg>
+              <span id="hint-label">Hint (3)</span>
+            </button>
+            <button type="button" id="btn-undo" class="btn btn-ghost">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+              Undo
+            </button>
+            <button type="button" id="btn-restart" class="btn btn-ghost">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+              Restart
+            </button>
+            <button type="button" id="btn-autosolve" class="btn btn-primary">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/></svg>
+              Auto-Solve
+            </button>
+            <button type="button" id="btn-pause" class="btn btn-ghost">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+              Pause
+            </button>
+          </div>
+
+          <div class="ai-insight glass-2">
+            <button type="button" id="ai-insight-toggle" class="ai-insight-toggle" aria-expanded="false" aria-controls="ai-insight-body">
+              <span>AI Insight (GF(2) Linear Solver)</span>
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div id="ai-insight-body" class="ai-insight-body" hidden>
+              <div class="insight-item">
+                <span class="hud-label">Algorithm</span>
+                <strong id="insight-algo">GF(2) Gaussian Elimination</strong>
+              </div>
+              <div class="insight-item">
+                <span class="hud-label">Optimal Moves</span>
+                <strong id="insight-optimal">—</strong>
+              </div>
+              <div class="insight-item">
+                <span class="hud-label">Valid Solutions</span>
+                <strong id="insight-solutions">4 (Null-space dim 2)</strong>
+              </div>
+              <div class="insight-item">
+                <span class="hud-label">Solve Time</span>
+                <strong id="insight-time">—</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HOW TO PLAY (3x3 INTERACTIVE TUTORIAL) -->
+      <section id="screen-tutorial" class="screen" aria-labelledby="tutorial-title" inert>
+        <div class="panel-card glass-3" style="align-items:center; text-align:center;">
+          <div class="section-header" style="width:100%;">
+            <h2 id="tutorial-title">How to Play</h2>
+            <button type="button" class="btn btn-ghost" data-nav="home">Back</button>
+          </div>
+          <h3 id="tutorial-step-title">1. Orthogonal Cross Toggle</h3>
+          <p id="tutorial-step-copy">Pressing any tile flips itself and its up, down, left, and right neighbors.</p>
+          <div id="tutorial-grid" class="tutorial-grid glass-inset" role="grid" aria-label="3 by 3 interactive tutorial board"></div>
+          <p id="tutorial-status" class="hud-label"></p>
+          <div class="modal-actions">
+            <button type="button" id="tutorial-prev" class="btn btn-ghost">Previous</button>
+            <button type="button" id="tutorial-reset" class="btn btn-ghost">Reset</button>
+            <button type="button" id="tutorial-next" class="btn btn-primary">Next Step</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- AI LAB SCREEN -->
+      <section id="screen-ailab" class="screen" aria-labelledby="ailab-title" inert>
+        <div class="panel-card glass-3">
+          <div class="section-header">
+            <div>
+              <h2 id="ailab-title">AI Lab — Solver Benchmark &amp; GF(2) Math</h2>
+              <p id="ailab-summary">Comparing GF(2) Gaussian Elimination, BFS, and Greedy Steepest Descent.</p>
+            </div>
+            <button type="button" class="btn btn-ghost" data-nav="home">Back</button>
+          </div>
+
+          <div class="ailab-grid">
+            <div class="glass-inset" style="padding:16px; display:flex; flex-direction:column; align-items:center; gap:12px;">
+              <div id="ailab-board" class="board-grid" style="width:min(100%, 220px); aspect-ratio:1/1; gap:6px;"></div>
+              <span id="ailab-lit-count" class="hud-label">0 / 25 lights on</span>
+              <div class="home-actions">
+                <button type="button" id="ailab-use-current" class="btn btn-ghost">Use Game Board</button>
+                <button type="button" id="ailab-gen-easy" class="btn btn-secondary">Easy Scramble</button>
+                <button type="button" id="ailab-gen-hard" class="btn btn-primary">Hard Scramble</button>
+                <button type="button" id="ailab-gen-unsolvable" class="btn btn-ghost">Unsolvable Case</button>
+              </div>
+            </div>
+
+            <div class="chart-box glass-inset">
+              <h3>Execution Time &amp; Move Benchmark</h3>
+              <div id="ailab-chart-bars" class="chart-bars"></div>
+            </div>
+          </div>
+
+          <div class="table-wrap glass-inset" style="padding:8px 12px;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Algorithm</th>
+                  <th>Solved</th>
+                  <th>Moves</th>
+                  <th>Optimality</th>
+                  <th>Time</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody id="ailab-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="math-box glass-inset">
+            <h3>Why GF(2) Works (and Why Only 1 in 4 Boards Is Solvable)</h3>
+            <p>Each cell toggle adds a 25-bit column vector modulo 2, forming a symmetric 25&times;25 matrix <strong>A</strong> over GF(2). Over F<sub>2</sub>, <strong>rank(A) = 23</strong>, leaving a <strong>2-dimensional null space</strong> (dim(ker A) = 2).</p>
+            <p>Because the image of <strong>A</strong> has size 2<sup>23</sup> out of 2<sup>25</sup> total states, exactly <strong>1 in 4</strong> random 5&times;5 configurations is solvable. Whenever <strong>A&middot;x = b (mod 2)</strong> is consistent, adding the 4 combinations of the 2 null-space basis vectors yields <strong>exactly 4 distinct solutions</strong>; picking the minimum Hamming weight gives optimal par.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- LEADERBOARD SCREEN -->
+      <section id="screen-leaderboard" class="screen" aria-labelledby="leaderboard-title" inert>
+        <div class="panel-card glass-3">
+          <div class="section-header">
+            <div>
+              <h2 id="leaderboard-title">Leaderboard</h2>
+              <p>Persisted in SQLite via FastAPI (with offline local backup).</p>
+            </div>
+            <button type="button" class="btn btn-ghost" data-nav="home">Back</button>
+          </div>
+
+          <div class="filter-tabs" role="tablist" aria-label="Filter leaderboard by mode">
+            <button type="button" class="btn btn-ghost active" data-lb-mode="all">All</button>
+            <button type="button" class="btn btn-ghost" data-lb-mode="levels">Levels</button>
+            <button type="button" class="btn btn-ghost" data-lb-mode="daily">Daily</button>
+            <button type="button" class="btn btn-ghost" data-lb-mode="time_attack">Time Attack</button>
+            <button type="button" class="btn btn-ghost" data-lb-mode="free_play">Free Play</button>
+          </div>
+
+          <div class="table-wrap glass-inset" style="padding:8px 12px;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Player</th>
+                  <th>Mode</th>
+                  <th>Level</th>
+                  <th>Moves</th>
+                  <th>Time</th>
+                  <th>Stars</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboard-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS SCREEN -->
+      <section id="screen-settings" class="screen" aria-labelledby="settings-title" inert>
+        <div class="panel-card glass-3" style="max-width:560px;">
+          <div class="section-header">
+            <h2 id="settings-title">Settings</h2>
+            <button type="button" class="btn btn-ghost" data-nav="home">Back</button>
+          </div>
+
+          <div class="setting-row glass-inset">
+            <div>
+              <strong>Player Name</strong>
+              <p class="hud-label">Used when saving leaderboard scores</p>
+            </div>
+            <input id="setting-player-name" class="glass-input" type="text" maxlength="32" style="max-width:200px;" aria-label="Player Name" />
+          </div>
+
+          <div class="setting-row glass-inset">
+            <div>
+              <strong>Theme</strong>
+              <p class="hud-label">Deep indigo dark or pastel lavender light</p>
+            </div>
+            <button type="button" id="setting-theme-btn" class="switch-btn" aria-checked="true">Dark</button>
+          </div>
+
+          <div class="setting-row glass-inset">
+            <div>
+              <strong>Sound Effects</strong>
+              <p class="hud-label">Soft Web Audio clicks and win chimes</p>
+            </div>
+            <button type="button" id="setting-sound-btn" class="switch-btn" role="switch" aria-checked="true">On</button>
+          </div>
+
+          <div class="setting-row glass-inset">
+            <div>
+              <strong>Vibration</strong>
+              <p class="hud-label">Short haptic tap on supported devices</p>
+            </div>
+            <button type="button" id="setting-vibration-btn" class="switch-btn" role="switch" aria-checked="false">Off</button>
+          </div>
+
+          <div class="setting-row glass-inset">
+            <div>
+              <strong>Reduced Motion</strong>
+              <p class="hud-label">Disables torch flicker, sweeps, and orbs</p>
+            </div>
+            <button type="button" id="setting-motion-btn" class="switch-btn" role="switch" aria-checked="false">Off</button>
+          </div>
+
+          <div class="setting-row glass-inset">
+            <div>
+              <strong>Colour-Blind Mode</strong>
+              <p class="hud-label">Adds a high-contrast ring &amp; dot on lit tiles</p>
+            </div>
+            <button type="button" id="setting-colorblind-btn" class="switch-btn" role="switch" aria-checked="false">Off</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- WIN MODAL -->
+  <div id="win-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="win-title" inert>
+    <div class="modal-card glass-3">
+      <h2 id="win-title">All lights out!</h2>
+      <p id="win-subtitle">Nice, solved cleanly.</p>
+      <div class="win-stars" id="win-stars" aria-label="Stars earned">
+        <svg class="star-icon" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <svg class="star-icon" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <svg class="star-icon" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      </div>
+      <div class="win-stats glass-inset">
+        <div class="hud-stat">
+          <span class="hud-label">Moves</span>
+          <span class="hud-value" id="win-moves">0</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">Optimal</span>
+          <span class="hud-value" id="win-par">0</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">Time</span>
+          <span class="hud-value" id="win-time">00:00</span>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="win-replay-btn" class="btn btn-ghost">Replay</button>
+        <button type="button" id="win-next-btn" class="btn btn-primary">Next Level</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAUSE MODAL -->
+  <div id="pause-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pause-title" inert>
+    <div class="modal-card glass-3">
+      <h2 id="pause-title">Game Paused</h2>
+      <p>Take a breather — your board and move count are saved.</p>
+      <div class="modal-actions">
+        <button type="button" id="pause-resume-btn" class="btn btn-primary">Resume</button>
+        <button type="button" id="pause-restart-btn" class="btn btn-ghost">Restart</button>
+        <button type="button" id="pause-levels-btn" class="btn btn-ghost">Levels</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/static/js/main.js"></script>
+</body>
+</html>

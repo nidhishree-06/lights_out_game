@@ -1,0 +1,304 @@
+/* 3-Tier Glassmorphism Design System: rim light, specular sheen, pill buttons, and fallbacks */
+
+.glass-1,
+.glass-2,
+.glass-3 {
+  position: relative;
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    inset 0 0 24px var(--glass-inner-glow),
+    0 20px 40px var(--glass-shadow);
+  isolation: isolate;
+}
+
+.glass-1 {
+  background: var(--glass-1-bg);
+  border-radius: var(--glass-1-radius);
+  -webkit-backdrop-filter: blur(var(--glass-1-blur)) saturate(160%);
+  backdrop-filter: blur(var(--glass-1-blur)) saturate(160%);
+}
+
+.glass-2 {
+  background: var(--glass-2-bg);
+  border-radius: var(--glass-2-radius);
+  -webkit-backdrop-filter: blur(var(--glass-2-blur)) saturate(160%);
+  backdrop-filter: blur(var(--glass-2-blur)) saturate(160%);
+}
+
+.glass-3 {
+  background: var(--glass-3-bg);
+  border-radius: var(--glass-3-radius);
+  -webkit-backdrop-filter: blur(var(--glass-3-blur)) saturate(160%);
+  backdrop-filter: blur(var(--glass-3-blur)) saturate(160%);
+}
+
+/* @supports fallback for environments without backdrop-filter */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-1 {
+    background: var(--glass-fallback-1);
+  }
+  .glass-2 {
+    background: var(--glass-fallback-2);
+  }
+  .glass-3 {
+    background: var(--glass-fallback-3);
+  }
+}
+
+/* Top-left directional gradient rim light via mask-composite */
+.glass-1::before,
+.glass-2::before,
+.glass-3::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    138deg,
+    var(--rim-top-left) 0%,
+    var(--rim-mid) 36%,
+    rgba(255, 255, 255, 0) 68%,
+    rgba(255, 255, 255, 0.22) 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Soft diagonal specular sheen on larger panels */
+.glass-2::after,
+.glass-3::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--glass-sheen);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.glass-2 > *,
+.glass-3 > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Non-nested inset glass surface for cards/chips/tiles inside .glass-2 or .glass-3 panels */
+.glass-inset {
+  position: relative;
+  border-radius: var(--glass-1-radius);
+  background: var(--glass-1-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    inset 0 0 14px var(--glass-inner-glow),
+    0 8px 18px rgba(0, 0, 0, 0.12);
+}
+
+html[data-theme="light"] .glass-inset {
+  background: rgba(255, 255, 255, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 8px 18px rgba(38, 34, 92, 0.08);
+}
+
+/* Cards nearest the board subtly catch warm torchlight on their edges as --lit increases */
+.torch-reactive {
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    inset 0 0 24px var(--glass-inner-glow),
+    0 0 28px rgba(255, 160, 68, calc(var(--lit) * 0.16)),
+    0 20px 40px var(--glass-shadow);
+  transition: box-shadow var(--lit-ease);
+}
+
+/* Pill-shaped glass buttons (minimum 44px tap targets) */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  user-select: none;
+  text-decoration: none;
+  position: relative;
+  transition:
+    transform 180ms var(--ease-spring),
+    box-shadow 180ms var(--ease-smooth),
+    background 180ms var(--ease-smooth),
+    border-color 180ms var(--ease-smooth);
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.97);
+}
+
+.btn:disabled {
+  opacity: 0.46;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  color: #ffffff;
+  background: linear-gradient(135deg, #8b6eff 0%, #6445f7 100%);
+  border-color: rgba(255, 255, 255, 0.36);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 12px 26px rgba(108, 72, 255, 0.36);
+}
+
+.btn-primary:hover:not(:disabled) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 16px 32px rgba(108, 72, 255, 0.46);
+}
+
+.btn-secondary {
+  color: #062825;
+  background: linear-gradient(135deg, #5eead4 0%, #2dd4bf 100%);
+  border-color: rgba(255, 255, 255, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    0 12px 24px rgba(45, 212, 191, 0.28);
+}
+
+.btn-ghost {
+  color: var(--text-primary);
+  background: var(--glass-1-bg);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    inset 0 0 16px var(--glass-inner-glow),
+    0 10px 22px var(--glass-shadow);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--glass-2-bg);
+}
+
+.btn-icon {
+  padding: 10px;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.btn-lg {
+  min-height: 52px;
+  padding: 14px 28px;
+  font-size: 1.05rem;
+}
+
+/* Tier 1 Chips */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  border-radius: 999px;
+}
+
+.top-bar {
+  width: 100%;
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.brand-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: 0;
+  padding: 4px 6px;
+  min-height: 44px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: radial-gradient(circle at 42% 38%, #fffbe6 0%, #ffb338 60%, #ff5e3a 100%);
+  box-shadow: 0 0 16px rgba(255, 160, 56, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.brand-lights {
+  color: var(--text-primary);
+}
+
+.brand-out {
+  color: var(--accent-teal);
+  display: inline-block;
+  animation: logoOutFlicker 1.2s var(--ease-smooth) 0.25s 1;
+}
+
+html[data-theme="light"] .brand-out {
+  color: var(--accent-violet-2);
+}
+
+.top-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.status-pill {
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: var(--glass-1-bg);
+  border: 1px solid var(--glass-border);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@media (max-width: 440px) {
+  .top-bar {
+    padding: 6px 10px;
+    gap: 6px;
+  }
+
+  .brand-btn {
+    font-size: 0.96rem;
+    gap: 6px;
+    padding: 4px 2px;
+  }
+
+  .status-pill {
+    font-size: 0.7rem;
+    padding: 5px 8px;
+  }
+}

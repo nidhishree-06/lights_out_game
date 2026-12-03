@@ -1,0 +1,192 @@
+/* Design tokens for LightsOut: 3 glass tiers, torch palette, cool UI accents, and dark/light themes */
+
+:root {
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --lit: 0.45;
+  --lit-ease: 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Motion timings */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Glass Tier 1: chips, small buttons */
+  --glass-1-blur: 16px;
+  --glass-1-radius: 16px;
+
+  /* Glass Tier 2: cards, HUD, bottom bar */
+  --glass-2-blur: 28px;
+  --glass-2-radius: 24px;
+
+  /* Glass Tier 3: board frame, modals, hero panels */
+  --glass-3-blur: 40px;
+  --glass-3-radius: 32px;
+
+  /* Shared accent palette */
+  --accent-violet: #7c5cff;
+  --accent-violet-2: #5b3df5;
+  --accent-teal: #2dd4bf;
+  --accent-teal-2: #0d9488;
+  --accent-blue: #3b82f6;
+  --accent-coral: #ff7a6b;
+  --accent-pink: #ff5fa2;
+
+  /* Torch palette */
+  --torch-core: #fffdf5;
+  --torch-yellow: #ffe680;
+  --torch-amber: #ff9f1c;
+  --torch-coral: #ff5e3a;
+}
+
+/* Dark theme: deep navy/indigo room that dims and cools as lights go out */
+html[data-theme="dark"],
+:root {
+  color-scheme: dark;
+
+  --bg-base: #090b1a;
+  --bg-gradient: radial-gradient(
+      120% 100% at 50% 0%,
+      rgba(48, 36, 108, calc(0.42 + var(--lit) * 0.28)) 0%,
+      rgba(13, 16, 40, 0.96) 58%,
+      #060712 100%
+    );
+
+  --orb-opacity: calc(0.48 + var(--lit) * 0.32);
+  --room-warmth: calc(var(--lit) * 0.24);
+
+  --text-primary: #f6f7fb;
+  --text-secondary: rgba(235, 238, 255, 0.76);
+  --text-muted: rgba(214, 220, 250, 0.56);
+
+  --glass-1-bg: rgba(255, 255, 255, 0.10);
+  --glass-2-bg: rgba(255, 255, 255, 0.16);
+  --glass-3-bg: rgba(255, 255, 255, 0.22);
+
+  --glass-fallback-1: rgba(28, 32, 64, 0.86);
+  --glass-fallback-2: rgba(34, 38, 76, 0.90);
+  --glass-fallback-3: rgba(40, 44, 88, 0.94);
+
+  --glass-border: rgba(255, 255, 255, 0.28);
+  --glass-highlight: rgba(255, 255, 255, 0.55);
+  --glass-inner-glow: rgba(255, 255, 255, 0.10);
+  --glass-shadow: rgba(0, 0, 0, 0.34);
+  --glass-sheen: linear-gradient(
+    132deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.04) 38%,
+    rgba(255, 255, 255, 0) 62%
+  );
+  --rim-top-left: rgba(255, 255, 255, 0.72);
+  --rim-mid: rgba(255, 255, 255, 0.16);
+
+  /* Board tiles (dark) */
+  --frost-sheet-bg: rgba(255, 255, 255, 0.09);
+  --frost-filter: blur(22px) saturate(170%) brightness(1.15);
+  --cell-off-bg: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.18) 0%,
+    rgba(255, 255, 255, 0.07) 58%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+  --cell-off-border: rgba(255, 255, 255, 0.24);
+  --cell-off-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.25),
+    0 6px 14px rgba(0, 0, 0, 0.22);
+
+  --cell-on-bg: radial-gradient(
+    circle at 46% 42%,
+    #ffffff 0%,
+    #fff6cc 22%,
+    #ffd15c 52%,
+    #ff8b2e 82%,
+    #ff5533 100%
+  );
+  --cell-on-border: rgba(255, 248, 220, 0.92);
+  --cell-on-glow:
+    0 0 18px rgba(255, 224, 130, 0.92),
+    0 0 48px rgba(255, 130, 46, 0.72),
+    inset 0 1px 2px rgba(255, 255, 255, 0.98),
+    inset 0 0 16px rgba(255, 252, 230, 0.85);
+
+  --focus-ring: 0 0 0 3px rgba(45, 212, 191, 0.75);
+  --danger-bg: rgba(255, 95, 118, 0.22);
+  --success-text: #5eead4;
+  --chart-grid: rgba(255, 255, 255, 0.14);
+}
+
+/* Light theme: soft lavender-white room with vivid pastel orbs and crisp warm torchlights */
+html[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-base: #eef0ff;
+  --bg-gradient: linear-gradient(
+    145deg,
+    #f2efff 0%,
+    #e8f1ff 48%,
+    #fdeef6 100%
+  );
+
+  --orb-opacity: calc(0.62 + var(--lit) * 0.22);
+  --room-warmth: calc(var(--lit) * 0.16);
+
+  --text-primary: #17192d;
+  --text-secondary: rgba(23, 25, 45, 0.76);
+  --text-muted: rgba(23, 25, 45, 0.56);
+
+  /* Higher glass fill opacity in light theme for WCAG AA readability while preserving orb bleed */
+  --glass-1-bg: rgba(255, 255, 255, 0.36);
+  --glass-2-bg: rgba(255, 255, 255, 0.44);
+  --glass-3-bg: rgba(255, 255, 255, 0.48);
+
+  --glass-fallback-1: rgba(255, 255, 255, 0.82);
+  --glass-fallback-2: rgba(255, 255, 255, 0.88);
+  --glass-fallback-3: rgba(255, 255, 255, 0.94);
+
+  --glass-border: rgba(255, 255, 255, 0.82);
+  --glass-highlight: rgba(255, 255, 255, 0.96);
+  --glass-inner-glow: rgba(255, 255, 255, 0.45);
+  --glass-shadow: rgba(38, 34, 92, 0.14);
+  --glass-sheen: linear-gradient(
+    132deg,
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(255, 255, 255, 0.14) 38%,
+    rgba(255, 255, 255, 0) 65%
+  );
+  --rim-top-left: rgba(255, 255, 255, 0.98);
+  --rim-mid: rgba(255, 255, 255, 0.35);
+
+  /* Board tiles (light) - clear frosted slate-white OFF vs vivid fiery torch ON (>= 3:1 contrast) */
+  --frost-sheet-bg: rgba(255, 255, 255, 0.34);
+  --frost-filter: blur(22px) saturate(165%) brightness(1.06);
+  --cell-off-bg: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(232, 236, 255, 0.48) 60%,
+    rgba(216, 222, 248, 0.40) 100%
+  );
+  --cell-off-border: rgba(130, 140, 195, 0.38);
+  --cell-off-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -2px 5px rgba(84, 92, 148, 0.14),
+    0 5px 12px rgba(45, 48, 96, 0.10);
+
+  --cell-on-bg: radial-gradient(
+    circle at 46% 40%,
+    #ffffff 0%,
+    #fff1a8 18%,
+    #ffa81b 50%,
+    #f9571e 82%,
+    #d9381e 100%
+  );
+  --cell-on-border: rgba(255, 118, 36, 0.95);
+  --cell-on-glow:
+    0 0 18px rgba(255, 140, 28, 0.82),
+    0 0 42px rgba(249, 87, 30, 0.56),
+    inset 0 1px 2px rgba(255, 255, 255, 0.98),
+    inset 0 0 14px rgba(255, 220, 120, 0.75);
+
+  --focus-ring: 0 0 0 3px rgba(108, 72, 255, 0.75);
+  --danger-bg: rgba(239, 68, 68, 0.16);
+  --success-text: #0f766e;
+  --chart-grid: rgba(23, 25, 45, 0.14);
+}

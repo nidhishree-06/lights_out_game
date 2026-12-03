@@ -1,0 +1,15 @@
+{
+  "name": "LightsOut — Frosted Glass AI Puzzle",
+  "short_name": "LightsOut",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090b1a",
+  "theme_color": "#090b1a",
+  "icons": [
+    {
+      "src": "/static/assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

@@ -1,0 +1,337 @@
+/* 3-Layer Torchlight-Behind-Frosted-Glass 5x5 Game Board */
+
+.board-wrap {
+  position: relative;
+  width: min(100%, 428px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Tier 3 outer frame WITHOUT backdrop-filter on itself so the inner frost sheet is never nested */
+.board-frame {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  padding: clamp(12px, 3vw, 18px);
+  border-radius: var(--glass-3-radius);
+  border: 1px solid var(--glass-border);
+  background: transparent;
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    inset 0 0 28px var(--glass-inner-glow),
+    0 0 calc(26px + var(--lit) * 34px) rgba(255, 148, 52, calc(var(--lit) * 0.34)),
+    0 22px 46px var(--glass-shadow);
+  transition: box-shadow var(--lit-ease);
+}
+
+/* Frame top-left gradient rim light (z-index: 3, pointer-events: none) */
+.board-frame::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    138deg,
+    var(--rim-top-left) 0%,
+    var(--rim-mid) 36%,
+    rgba(255, 255, 255, 0) 68%,
+    rgba(255, 255, 255, 0.25) 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Soft diagonal specular sheen across frame (z-index: 3, pointer-events: none) */
+.board-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--glass-sheen);
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Layer z0: Light Layer holding 25 glow blobs + rays + periodic diagonal beam sweep */
+.board-light-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: clamp(12px, 3vw, 18px);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  gap: clamp(8px, 2.2vw, 12px);
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.light-blob {
+  position: relative;
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(0.7);
+  filter: blur(20px);
+  background: radial-gradient(
+    circle,
+    rgba(255, 252, 232, 0.98) 0%,
+    rgba(255, 214, 102, 0.88) 32%,
+    rgba(255, 126, 42, 0.62) 64%,
+    rgba(255, 76, 48, 0) 100%
+  );
+  transition: opacity 300ms var(--ease-smooth), transform 320ms var(--ease-smooth);
+  will-change: transform, opacity;
+}
+
+html[data-theme="dark"] .light-blob {
+  mix-blend-mode: screen;
+}
+
+html[data-theme="light"] .light-blob {
+  mix-blend-mode: normal;
+  filter: blur(18px) saturate(155%);
+  background: radial-gradient(
+    circle,
+    rgba(255, 240, 175, 0.95) 0%,
+    rgba(255, 166, 38, 0.85) 38%,
+    rgba(249, 80, 28, 0.54) 70%,
+    rgba(249, 80, 28, 0) 100%
+  );
+}
+
+.light-blob.on {
+  opacity: 1;
+  transform: scale(1.72);
+  animation: blobBreathe 2.6s ease-in-out infinite;
+  animation-delay: var(--cell-delay, 0s);
+}
+
+/* Subtle light rays radiating from active torch blobs */
+.light-blob::before {
+  content: "";
+  position: absolute;
+  inset: -28%;
+  border-radius: 50%;
+  opacity: 0.45;
+  background: conic-gradient(
+    from 15deg,
+    transparent 0deg 35deg,
+    rgba(255, 230, 140, 0.35) 50deg,
+    transparent 68deg 145deg,
+    rgba(255, 190, 96, 0.32) 162deg,
+    transparent 185deg 248deg,
+    rgba(255, 224, 130, 0.30) 265deg,
+    transparent 290deg 360deg
+  );
+  filter: blur(8px);
+}
+
+/* Occasional torch beam sweeping across the back of the frost sheet */
+.torch-beam {
+  position: absolute;
+  inset: -45%;
+  background: linear-gradient(
+    112deg,
+    transparent 36%,
+    rgba(255, 232, 168, 0.18) 49%,
+    rgba(255, 250, 226, 0.28) 51%,
+    rgba(255, 172, 74, 0.14) 55%,
+    transparent 67%
+  );
+  filter: blur(14px);
+  transform: translateX(-110%);
+  opacity: 0;
+  pointer-events: none;
+  animation: torchSweep 10s ease-in-out infinite;
+}
+
+/* Click/touch ripple on the frame light layer */
+.frame-ripple {
+  position: absolute;
+  width: 140px;
+  height: 140px;
+  margin-left: -70px;
+  margin-top: -70px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 236, 170, 0.55) 0%, rgba(255, 136, 56, 0) 70%);
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.35);
+  animation: frameRipple 480ms var(--ease-smooth) forwards;
+}
+
+/* Layer z1: The SINGLE frosted glass sheet diffusing background orbs and 25 torch blobs */
+.board-frost-sheet {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--frost-sheet-bg);
+  -webkit-backdrop-filter: var(--frost-filter);
+  backdrop-filter: var(--frost-filter);
+  pointer-events: none;
+  z-index: 1;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .board-frost-sheet {
+    background: var(--glass-fallback-3);
+  }
+}
+
+/* Layer z2: 25 cell buttons on top (NO backdrop-filter on individual cells) */
+.board-grid {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  gap: clamp(8px, 2.2vw, 12px);
+}
+
+.cell {
+  position: relative;
+  border-radius: clamp(12px, 2.6vw, 18px);
+  border: 1px solid var(--cell-off-border);
+  background: var(--cell-off-bg);
+  box-shadow: var(--cell-off-shadow);
+  cursor: pointer;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  transition:
+    transform 190ms var(--ease-spring),
+    box-shadow 260ms var(--ease-smooth),
+    border-color 260ms var(--ease-smooth),
+    filter 260ms var(--ease-smooth);
+  transition-delay: var(--ripple-delay, 0ms);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cell::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.36) 0%,
+    rgba(255, 255, 255, 0.04) 44%,
+    transparent 65%
+  );
+  pointer-events: none;
+}
+
+.cell:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.cell:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+/* Lit ON cell: white-hot overexposed center fading to amber/coral */
+.cell.on {
+  background: var(--cell-on-bg);
+  border-color: var(--cell-on-border);
+  box-shadow: var(--cell-on-glow);
+  animation: torchIdle 2.6s ease-in-out infinite;
+  animation-delay: var(--cell-delay, 0s);
+}
+
+.cell.flash-on {
+  animation:
+    torchFlashOn 450ms var(--ease-smooth) 1,
+    torchIdle 2.6s ease-in-out 450ms infinite;
+  animation-delay: var(--ripple-delay, 0ms), var(--cell-delay, 0s);
+}
+
+.cell.fade-off {
+  animation: torchFadeOff 300ms var(--ease-smooth) 1;
+}
+
+.cell.wave-in {
+  animation: waveIntro 420ms var(--ease-spring) backwards;
+  animation-delay: var(--wave-delay, 0ms);
+}
+
+.cell.win-pulse {
+  animation: winBoardPulse 680ms var(--ease-smooth) 1;
+  animation-delay: var(--wave-delay, 0ms);
+}
+
+/* Hint ring indicator */
+.cell.hint::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: calc(clamp(12px, 2.6vw, 18px) + 3px);
+  border: 2.5px solid var(--accent-teal);
+  box-shadow: 0 0 18px rgba(45, 212, 191, 0.85);
+  pointer-events: none;
+  animation: hintRing 1.3s ease-in-out infinite;
+}
+
+/* Color-blind mode crisp geometric marker inside ON cells */
+.cell-marker {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(48, 22, 4, 0.82);
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.72);
+  opacity: 0;
+  transform: scale(0.5);
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 180ms var(--ease-spring);
+}
+
+html[data-colorblind="true"] .cell.on .cell-marker {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Auto-solve floating cursor */
+.solve-cursor {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  background: radial-gradient(circle, rgba(45, 212, 191, 0.85) 0%, rgba(124, 92, 255, 0.4) 70%);
+  box-shadow: 0 0 20px rgba(45, 212, 191, 0.9);
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.7);
+  transition: left 260ms var(--ease-smooth), top 260ms var(--ease-smooth), opacity 180ms ease, transform 180ms var(--ease-spring);
+}
+
+.solve-cursor.visible {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.solve-cursor.pressing {
+  transform: translate(-50%, -50%) scale(0.78);
+}
+
+@media (max-width: 480px) {
+  .board-frame {
+    border-radius: 26px;
+  }
+
+  .light-blob {
+    filter: blur(14px);
+  }
+}

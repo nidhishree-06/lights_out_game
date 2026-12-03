@@ -211,6 +211,7 @@ def test_themes_viewports_and_screens(
             page.click("#brand-home-btn")
             page.click('[data-nav="levels"]')
             _assert_level_flow(page, lvl, cell)
+            page.click("#win-next-btn")
 
         # AI Lab screen
         page.click("#brand-home-btn")
